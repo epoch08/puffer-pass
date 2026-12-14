@@ -1,0 +1,24 @@
+{
+  "name": "puffer-pass",
+  "version": "1.0.0",
+  "description": "A multiplayer hot-potato trivia game with Indian and global prompts.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "build-bank": "node data/build.js",
+    "simulate": "node scripts/simulate.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^4.22.3",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4",
+    "wordlist-english": "^1.2.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

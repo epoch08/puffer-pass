@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <title>Puffer Pass</title>
+  <meta name="theme-color" content="#062a40">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐡</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bubbles" aria-hidden="true"></div>
+
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div class="brand">
+      <div class="logo-puffer" aria-hidden="true"></div>
+      <h1>Puffer Pass</h1>
+      <p class="tag">Name it. Pass it. Don't get popped.</p>
+    </div>
+    <div class="card">
+      <label class="field">
+        <span>Your name</span>
+        <input id="nameInput" maxlength="16" autocomplete="nickname" placeholder="e.g. Riya">
+      </label>
+      <button id="createBtn" class="btn primary">Create a room</button>
+      <div class="or"><span>or join one</span></div>
+      <div class="row">
+        <input id="codeInput" maxlength="6" placeholder="ROOM CODE" autocapitalize="characters" spellcheck="false">
+        <button id="joinBtn" class="btn">Join</button>
+      </div>
+      <p id="homeError" class="error" role="alert"></p>
+    </div>
+    <details class="howto">
+      <summary>How to play</summary>
+      <ol>
+        <li>Everyone sees the same prompt, like <em>“Name a Bollywood actor”</em>.</li>
+        <li>On your turn, type an answer nobody has said yet before your timer runs out.</li>
+        <li>Run out of time and the puffer pops — you lose a heart.</li>
+        <li>Rarer answers score more points. Fill your bar to win a heart back.</li>
+        <li>If two players in a row miss, the prompt changes. Last one with hearts wins.</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="screen">
+    <div class="card room-card">
+      <span class="label">Room code</span>
+      <div id="roomCode" class="room-code">——————</div>
+      <button id="copyBtn" class="btn small">Copy invite link</button>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Players</h2><span id="playerCount" class="muted"></span></div>
+      <ul id="playerList" class="player-list"></ul>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Settings</h2><span id="settingsNote" class="muted"></span></div>
+      <div class="settings" id="settingsForm">
+        <label>Seconds per turn
+          <input type="number" id="s_turnSeconds" inputmode="numeric"></label>
+        <label>Starting hearts
+          <input type="number" id="s_startHearts" inputmode="numeric"></label>
+        <label>Max hearts
+          <input type="number" id="s_maxHearts" inputmode="numeric"></label>
+        <label>Points to earn a heart
+          <input type="number" id="s_barSize" inputmode="numeric" step="10"></label>
+        <label>Max players
+          <input type="number" id="s_maxPlayers" inputmode="numeric"></label>
+      </div>
+      <div class="presets" id="timePresets">
+        <span class="muted">Quick time:</span>
+        <button data-t="10">10s</button><button data-t="12">12s</button><button data-t="15">15s</button><button data-t="20">20s</button>
+      </div>
+    </div>
+    <button id="startBtn" class="btn primary big">Start game</button>
+    <p id="lobbyHint" class="muted center"></p>
+    <button id="leaveBtn" class="btn ghost">Leave room</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div class="prompt-card">
+      <div class="chips"><span id="promptRegion" class="chip"></span><span id="promptCategory" class="chip soft"></span></div>
+      <h2 id="promptText">Get ready…</h2>
+      <div id="streak" class="streak"></div>
+    </div>
+
+    <div class="stage">
+      <div id="turnLabel" class="turn-label"></div>
+      <div id="puffer" class="puffer" aria-hidden="true">
+        <svg viewBox="0 0 200 200">
+          <g class="spikes"></g>
+          <ellipse class="body" cx="100" cy="104" rx="62" ry="58"/>
+          <ellipse class="belly" cx="100" cy="128" rx="42" ry="26"/>
+          <path class="fin" d="M160 96 q26 -16 26 10 q0 22 -26 8z"/>
+          <circle class="eye" cx="78" cy="92" r="13"/><circle class="pupil" cx="74" cy="92" r="6"/>
+          <circle class="eye" cx="118" cy="92" r="13"/><circle class="pupil" cx="114" cy="92" r="6"/>
+          <ellipse class="mouth" cx="96" cy="118" rx="9" ry="6"/>
+        </svg>
+        <div id="pop" class="pop">POP!</div>
+      </div>
+      <div id="countdown" class="countdown"></div>
+      <div id="typingPreview" class="typing-preview"></div>
+    </div>
+
+    <form id="answerForm" class="answer-form" autocomplete="off">
+      <input id="answerInput" maxlength="80" placeholder="Type your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled>
+      <button id="sendBtn" class="btn primary" disabled>Send</button>
+    </form>
+    <p id="feedback" class="feedback" aria-live="polite"></p>
+
+    <ul id="scoreboard" class="scoreboard"></ul>
+
+    <div class="card used-card">
+      <div class="card-head"><h2>Said so far</h2><span id="usedCount" class="muted"></span></div>
+      <ul id="usedList" class="used-list"></ul>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="over" class="screen">
+    <div class="card center">
+      <div class="trophy" aria-hidden="true">🏆</div>
+      <h2 id="winnerText"></h2>
+      <p id="overSub" class="muted"></p>
+    </div>
+    <div class="card">
+      <h2>Leaderboard</h2>
+      <ol id="leaderboard" class="leaderboard"></ol>
+    </div>
+    <button id="againBtn" class="btn primary big">Back to lobby</button>
+    <p id="overHint" class="muted center"></p>
+    <button id="leave2Btn" class="btn ghost">Leave room</button>
+  </section>
+
+  <!-- overlays -->
+  <div id="overlay" class="overlay"><div class="overlay-inner"><h2 id="overlayTitle"></h2><p id="overlaySub"></p><ul id="overlayList"></ul></div></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
